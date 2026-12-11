@@ -1,0 +1,21 @@
+.progress {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #e8eaf3;
+  overflow: hidden;
+
+  &__bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+
+    &--primary {
+      background: linear-gradient(90deg, #5b5bd6 0%, #7c6cf5 100%);
+    }
+
+    &--success {
+      background: linear-gradient(90deg, #12b76a 0%, #3ddc97 100%);
+    }
+  }
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NC-EDU // 02 账号与学习记录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/hud.css" />
+<style>
+  .profile-hero{display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(115deg,rgba(252,238,10,.08),rgba(0,240,255,.035));border:1px solid var(--line)}
+  .profile-hero .avatar{width:54px;height:54px;font-size:23px}
+  .level{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;color:var(--yellow)}
+  .history-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .history-row:last-child{border-bottom:0}
+  .history-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid rgba(0,240,255,.35);color:var(--cyan);font-family:var(--font-mono);font-size:11px}
+  .history-copy{min-width:0}
+  .history-copy b{display:block;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-copy small{font-family:var(--font-mono);font-size:8px;color:var(--faint);letter-spacing:.06em}
+  .history-row .score-mini{margin-left:auto;text-align:right;font-family:var(--font-display);font-size:15px;color:var(--cyan)}
+  .history-row .score-mini small{display:block;font-family:var(--font-mono);font-size:8px;color:var(--faint)}
+  .filter-row{display:flex;gap:6px;overflow:auto;scrollbar-width:none}
+  .filter-row .chip{white-space:nowrap}
+  .privacy-copy{font-size:10px;line-height:1.75;color:var(--dim)}
+  .switch-row{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:10px}
+  .checkbox{width:16px;height:16px;flex:none;display:grid;place-items:center;border:1px solid var(--line-2);color:transparent;font-size:11px;cursor:pointer}
+  .checkbox.on{color:#000;background:var(--yellow);border-color:var(--yellow)}
+  .phone-toast{position:absolute;left:16px;right:16px;bottom:40px;z-index:8;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .phone-toast.show{opacity:1;transform:translateY(0)}
+  .link{color:var(--cyan);text-decoration:none}
+  .link:hover{color:var(--yellow)}
+  .legal{font-size:9px;line-height:1.75;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div>
+      <div class="sheet-kicker">NC-EDU · 账号与学习记录</div>
+      <h1 class="sheet-title">02 · 账号与记录</h1>
+      <div class="sheet-meta"><span>个人中心 → 学习记录 → 登录</span><span>390×844</span><span>游客可闯关 · 登录后保存记录</span></div>
+    </div>
+    <nav class="sheet-nav">
+      <a href="01-core-flow.html">01 核心流程</a>
+      <a class="on" href="02-account.html">02 账号</a>
+      <a href="03-extended.html">03 扩展功能</a>
+      <a href="04-states.html">04 状态页面</a>
+      <button type="button" class="lang-switch" id="langSwitch">EN</button>
+    </nav>
+  </header>
+
+  <div class="stage">
+    <div class="frame">
+      <div class="frame-cap"><span><b>01</b> PROFILE / 个人中心</span><span class="n">1/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="sig"><i class="dot"></i><i class="dot"></i><i class="dot"></i> PLAYER ID</span></div>
+        <div class="screen scroll">
+          <div class="row"><span class="label" style="color:var(--yellow)">PLAYER DOSSIER</span><span class="badge badge--g">SYNCED</span></div>
+          <div class="profile-hero">
+            <div class="avatar">N</div>
+            <div class="grow">
+              <div class="h2">夜行学习者</div>
+              <div class="level" style="margin-top:4px">LV.08 // NIGHT RUNNER</div>
+            </div>
+            <button class="btn btn--ghost btn--sm" style="width:auto" id="editProfile">编辑</button>
+          </div>
+          <div class="panel hud">
+            <div class="row"><span class="label">XP / EXPERIENCE</span><b class="num" style="color:var(--yellow)">1,280 <span class="dim" style="font-size:10px">XP</span></b></div>
+            <div class="bar" style="margin-top:9px"><i style="width:64%"></i></div>
+            <div class="bar-meta"><span>LV.08</span><span>下一级还需 720 XP</span></div>
+          </div>
+          <div class="kpis">
+            <div><b>24</b><span>MISSIONS</span></div><div><b>82%</b><span>ACCURACY</span></div><div><b>6.5h</b><span>LEARNING</span></div>
+          </div>
+          <div class="row"><span class="h3">最近学习</span><a class="link mono" href="#history">全部记录 →</a></div>
+          <div class="panel panel--2">
+            <div class="history-row">
+              <div class="history-icon">AI</div><div class="history-copy"><b>RAG 与传统搜索的区别</b><small>今天 09:32 · 5 QUESTIONS</small></div>
+              <div class="score-mini">80%<small>4/5</small></div>
+            </div>
+            <div class="history-row">
+              <div class="history-icon">JS</div><div class="history-copy"><b>JavaScript 闭包与作用域</b><small>昨天 20:14 · 8 QUESTIONS</small></div>
+              <div class="score-mini">75%<small>6/8</small></div>
+            </div>
+            <div class="history-row">
+              <div class="history-icon">HTTP</div><div class="history-copy"><b>HTTP 缓存策略</b><small>12.08 · 5 QUESTIONS</small></div>
+              <div class="score-mini">100%<small>5/5</small></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="list">
+              <div class="list-item" data-toast="设置面板原型"><span class="badge">⚙</span><span>设置与隐私</span><span class="arrow">›</span></div>
+              <div class="list-item" data-toast="隐私协议：仅用于账号识别与学习记录保存"><span class="badge badge--c">i</span><span>关于 NIGHT SCHOOL</span><span class="arrow">›</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--ghost btn--sm" id="logoutBtn">退出登录 / SIGN OUT</button></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>02</b> HISTORY / 学习记录</span><span class="n">2/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>ARCHIVE // 24</span></div>
+        <div class="screen scroll" id="history">
+          <div class="row"><div><div class="label">YOUR RUNS</div><h2 class="h1" style="font-size:24px;margin-top:5px">学习记录</h2></div><span class="badge badge--c">24 TOTAL</span></div>
+          <div class="filter-row" id="filters">
+            <button class="chip on" data-filter="全部">全部</button><button class="chip" data-filter="本周">本周</button><button class="chip" data-filter="高分">高分 ≥80%</button>
+          </div>
+          <div class="panel panel--2" id="historyList">
+            <div class="history-row" data-score="80" data-week="yes"><div class="history-icon">AI</div><div class="history-copy"><b>RAG 与传统搜索的区别</b><small>12.10 09:32 · 5 QUESTIONS</small><span class="badge badge--y" style="margin-top:5px">AI GENERATED</span></div><div class="score-mini">80%<small>4 / 5</small></div></div>
+            <div class="history-row" data-score="75" data-week="yes"><div class="history-icon">JS</div><div class="history-copy"><b>JavaScript 闭包与作用域</b><small>12.09 20:14 · 8 QUESTIONS</small></div><div class="score-mini">75%<small>6 / 8</small></div></div>
+            <div class="history-row" data-score="100" data-week="yes"><div class="history-icon">HTTP</div><div class="history-copy"><b>HTTP 缓存策略</b><small>12.08 18:07 · 5 QUESTIONS</small></div><div class="score-mini">100%<small>5 / 5</small></div></div>
+            <div class="history-row" data-score="60" data-week="no"><div class="history-icon">UX</div><div class="history-copy"><b>可用性测试基础</b><small>11.30 15:50 · 10 QUESTIONS</small></div><div class="score-mini" style="color:var(--red)">60%<small>6 / 10</small></div></div>
+            <div class="history-row" data-score="90" data-week="no"><div class="history-icon">CSS</div><div class="history-copy"><b>CSS Grid 布局</b><small>11.27 21:03 · 10 QUESTIONS</small></div><div class="score-mini">90%<small>9 / 10</small></div></div>
+          </div>
+          <div class="note" style="text-align:center">仅保存已登录账号的学习记录 · 点击记录可回看报告</div>
+          <div class="panel">
+            <div class="row"><span class="label">DATA CONTROL</span><span class="badge badge--r">PRIVATE</span></div>
+            <p class="privacy-copy">学习记录仅用于个人复盘，你可以随时删除。删除后无法恢复。</p>
+            <button class="btn btn--danger btn--sm" id="deleteRecords">删除我的学习记录</button>
+          </div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--ghost btn--sm" data-toast="返回个人中心">← 返回个人中心</button></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>03</b> AUTH / 游客与隐私</span><span class="n">3/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>OPTIONAL IDENTITY</span></div>
+        <div class="screen">
+          <div class="row"><a class="link mono" href="01-core-flow.html">← 回到首页</a><span class="badge">GUEST MODE</span></div>
+          <div class="cover" style="flex:none;padding:26px 0 12px">
+            <div class="avatar" style="width:62px;height:62px;font-size:28px;background:var(--panel-3);color:var(--cyan);border:1px solid rgba(0,240,255,.5)">?</div>
+            <div class="h1" style="font-size:25px">你的进度，值得保存</div>
+            <div class="body dim" style="max-width:275px;font-size:11px">游客模式可以正常闯关。登录后同步 XP 与学习记录，换设备也能继续复盘。</div>
+          </div>
+          <div class="panel hud">
+            <div class="label" style="margin-bottom:10px">OPTIONAL SIGN IN</div>
+            <div class="stack-6">
+              <div class="row"><span class="body" style="font-size:11px">微信快捷登录</span><span class="badge badge--c">推荐</span></div>
+              <div class="body dim" style="font-size:10px">仅用于创建账号与保存学习记录，不索取手机号。</div>
+            </div>
+          </div>
+          <div class="panel panel--2">
+            <div class="h3" style="margin-bottom:7px">隐私说明</div>
+            <div class="privacy-copy">我们仅收集账号标识、你主动填写的昵称/头像（可选）和学习记录，用于同步与复盘。你可以随时清除记录或注销账号。不会将学习内容用于模型训练。</div>
+            <div class="row" style="margin-top:9px"><a class="link" href="#privacy" id="privacyLink">查看完整隐私协议</a><span class="arrow">↗</span></div>
+          </div>
+          <div class="switch-row" id="agreeRow"><span class="checkbox" id="agreeBox">✓</span><span>我已阅读并同意<a class="link" href="#privacy">《隐私协议》</a></span></div>
+          <div class="grow"></div>
+          <div class="legal">登录为可选项。不同意协议时仍可使用游客模式，不保存跨设备历史。</div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn btn--primary" id="loginBtn">微信快捷登录 / CONTINUE</button>
+          <button class="btn btn--ghost btn--sm" id="guestBtn" style="margin-top:8px">暂不登录，继续游客模式</button>
+        </div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/language.js"></script>
+<script>
+  function showToast(phone, message, error) {
+    const box = phone.querySelector('.phone-toast');
+    const toast = box.querySelector('.toast');
+    toast.textContent = message;
+    toast.classList.toggle('toast--r', !!error);
+    box.classList.add('show');
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => box.classList.remove('show'), 2400);
+  }
+  document.querySelectorAll('.phone').forEach((phone) => {
+    phone.querySelectorAll('[data-toast]').forEach((item) => item.addEventListener('click', () => {
+      const notice = item.dataset.toast;
+      showToast(phone, window.uiText('提示：' + window.uiTranslate(notice, 'zh'), 'Notice: ' + window.uiTranslate(notice, 'en')));
+    }));
+  });
+  document.getElementById('editProfile').addEventListener('click', () => showToast(document.getElementById('editProfile').closest('.phone'), window.uiText('个人资料：昵称与头像', 'Profile: nickname and avatar')));
+  document.getElementById('logoutBtn').addEventListener('click', () => showToast(document.getElementById('logoutBtn').closest('.phone'), window.uiText('已退出登录 · 学习记录仍保留在账号中', 'Signed out · Your saved history remains on your account')));
+  document.getElementById('filters').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-filter]');
+    if (!button) return;
+    document.querySelectorAll('#filters .chip').forEach((chip) => chip.classList.toggle('on', chip === button));
+    document.querySelectorAll('#historyList .history-row').forEach((row) => {
+      const visible = button.dataset.filter === '全部' || (button.dataset.filter === '本周' && row.dataset.week === 'yes') || (button.dataset.filter === '高分' && Number(row.dataset.score) >= 80);
+      row.style.display = visible ? 'flex' : 'none';
+    });
+  });
+  document.querySelectorAll('#historyList .history-row').forEach((row) => row.addEventListener('click', () => showToast(row.closest('.phone'), window.uiText('正在打开学习报告', 'Opening study report'))));
+  document.getElementById('deleteRecords').addEventListener('click', () => showToast(document.getElementById('deleteRecords').closest('.phone'), window.uiText('演示提示：正式产品删除前会再次确认', 'Demo: deletion requires confirmation in the full product'), true));
+  document.getElementById('agreeBox').addEventListener('click', (event) => event.currentTarget.classList.toggle('on'));
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    const phone = document.getElementById('loginBtn').closest('.phone');
+    if (!document.getElementById('agreeBox').classList.contains('on')) { showToast(phone, window.uiText('请先阅读并同意隐私协议', 'Please read and accept the Privacy Policy first'), true); return; }
+    showToast(phone, window.uiText('演示：登录成功 · 学习记录已同步', 'Demo: Signed in · History synced'));
+  });
+  document.getElementById('guestBtn').addEventListener('click', () => showToast(document.getElementById('guestBtn').closest('.phone'), window.uiText('游客模式：可以继续闯关，但不会同步记录', 'Guest mode: Keep playing, but history will not sync')));
+  document.getElementById('privacyLink').addEventListener('click', (event) => { event.preventDefault(); showToast(event.currentTarget.closest('.phone'), window.uiText('隐私协议：数据用途、保存期限与删除方式', 'Privacy Policy: data use, retention, and deletion')); });
+</script>
+</body>
+</html>

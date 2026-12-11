@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NC-EDU // 03 扩展功能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/hud.css" />
+<style>
+  .future-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(252,238,10,.06);border:1px solid rgba(252,238,10,.32);font-family:var(--font-mono);font-size:8px;letter-spacing:.08em;color:var(--yellow)}
+  .doc-icon{width:44px;height:50px;display:grid;place-items:center;background:rgba(0,240,255,.06);border:1px solid rgba(0,240,255,.35);color:var(--cyan);font-family:var(--font-mono);font-size:11px;clip-path:var(--clip-sm)}
+  .file-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .file-row:last-child{border-bottom:0}
+  .file-copy{min-width:0;flex:1}
+  .file-copy b{display:block;font-size:10px;font-weight:500}
+  .file-copy small{font-family:var(--font-mono);font-size:8px;color:var(--faint)}
+  .poster{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:450px;padding:20px 17px;overflow:hidden;background:radial-gradient(160px 210px at 90% 20%,rgba(0,240,255,.24),transparent 75%),radial-gradient(220px 200px at 0% 100%,rgba(252,238,10,.18),transparent 75%),linear-gradient(155deg,#171722,#07070b 65%);border:1px solid rgba(0,240,255,.42)}
+  .poster::before{content:"";position:absolute;inset:0;opacity:.34;pointer-events:none;background:linear-gradient(135deg,transparent 0 48%,rgba(255,255,255,.06) 48.2% 48.5%,transparent 48.7%),repeating-linear-gradient(0deg,transparent 0 36px,rgba(255,255,255,.035) 37px 38px)}
+  .poster>*{position:relative}
+  .poster-score{font-family:var(--font-display);font-size:62px;line-height:.95;color:var(--yellow);text-shadow:0 0 22px rgba(252,238,10,.25)}
+  .poster-quote{font-size:14px;line-height:1.6;border-left:2px solid var(--cyan);padding-left:10px;color:#e5e6ee}
+  .poster-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .poster .qr{width:54px;height:54px;background-color:#08080d}
+  .poster-caption{text-align:center;font-family:var(--font-mono);font-size:8px;letter-spacing:.1em;color:var(--faint)}
+  .settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:10px}
+  .settings-row:last-child{border-bottom:0}
+  .settings-row small{display:block;color:var(--faint);font-size:8px;margin-top:2px}
+  .phone-toast{position:absolute;left:16px;right:16px;bottom:40px;z-index:8;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .phone-toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div>
+      <div class="sheet-kicker">NC-EDU · 扩展功能</div>
+      <h1 class="sheet-title">03 · 扩展功能</h1>
+      <div class="sheet-meta"><span>知识库 → 分享 → 设置</span><span>390×844</span><span>知识库为后续功能，当前版本暂不开放</span></div>
+    </div>
+    <nav class="sheet-nav">
+      <a href="01-core-flow.html">01 核心流程</a>
+      <a href="02-account.html">02 账号</a>
+      <a class="on" href="03-extended.html">03 扩展功能</a>
+      <a href="04-states.html">04 状态页面</a>
+      <button type="button" class="lang-switch" id="langSwitch">EN</button>
+    </nav>
+  </header>
+
+  <div class="stage">
+    <div class="frame">
+      <div class="frame-cap"><span><b>01</b> KNOWLEDGE / 知识库</span><span class="n">1/3 · P1</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>KNOWLEDGE VAULT</span></div>
+        <div class="screen scroll">
+          <div class="future-banner"><span>◈ FUTURE MODULE / NOT IN MVP</span><span>P1</span></div>
+          <div><div class="label">YOUR PRIVATE CORPUS</div><h2 class="h1" style="font-size:25px;margin-top:5px">知识库出题</h2></div>
+          <div class="body dim" style="font-size:10px">上传自己的资料，基于原文生成可追溯的练习题。</div>
+          <div class="panel hud--c">
+            <div class="dropzone" id="uploadDemo">
+              <div class="doc-icon" style="margin:0 auto 10px">UPLOAD</div>
+              <div class="h3">导入学习资料</div>
+              <div class="note" style="margin-top:5px">PDF · DOCX · TXT · 单文件 ≤ 20MB</div>
+              <button class="btn btn--ghost btn--sm" style="margin-top:12px">选择文件 / SELECT</button>
+            </div>
+            <div class="note" style="text-align:center;margin-top:9px">解析内容仅用于本人的学习任务</div>
+          </div>
+          <div class="row"><span class="h3">我的资料</span><span class="badge">02 FILES</span></div>
+          <div class="panel panel--2">
+            <div class="file-row"><div class="doc-icon">PDF</div><div class="file-copy"><b>产品设计方法论.pdf</b><small>2.4 MB · 已解析 28 个片段</small></div><span class="badge badge--g">READY</span></div>
+            <div class="file-row"><div class="doc-icon">TXT</div><div class="file-copy"><b>数据库复习提纲.txt</b><small>18 KB · 解析中 64%</small><div class="bar bar--c" style="margin-top:5px"><i style="width:64%"></i></div></div></div>
+          </div>
+          <div class="panel">
+            <div class="h3" style="margin-bottom:5px">隐私与存储</div>
+            <div class="body dim" style="font-size:9px">资料仅供个人出题检索，不用于模型训练。你可随时删除资料及其索引。</div>
+          </div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--primary" id="generateQuiz">基于资料出题 / GENERATE</button><div class="ai-mark" style="margin-top:7px"><b>✦</b> ANSWERS INCLUDE SOURCE REFERENCES</div></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>02</b> SHARE / 成绩海报</span><span class="n">2/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>SHARE // PUBLIC LINK</span></div>
+        <div class="screen scroll">
+          <div class="row"><div><div class="label">MISSION COMPLETE</div><h2 class="h1" style="font-size:23px;margin-top:5px">成绩分享卡</h2></div><span class="badge badge--c">PREVIEW</span></div>
+          <div class="poster" id="poster">
+            <div class="row"><span class="label" style="color:var(--yellow)">NIGHT SCHOOL / NC-EDU</span><span class="badge badge--y">AI GENERATED</span></div>
+            <div>
+              <div class="label">MASTERY RATE</div>
+              <div class="poster-score">80<span style="font-size:25px">%</span></div>
+              <div class="badges" style="margin-top:10px"><span class="badge badge--c">4 / 5 CORRECT</span><span class="badge">XP +085</span></div>
+            </div>
+            <div class="poster-quote">“错题也是进度条。”<br /><span class="note">今日任务：RAG 与传统搜索的区别</span></div>
+            <div class="poster-foot">
+              <div><div class="display" style="font-size:18px">LEARN<br />IN THE DARK</div><div class="note" style="margin-top:7px">ONE RUN CLOSER TO KNOWING</div></div>
+              <div class="qr" aria-label="小程序码预览"></div>
+            </div>
+          </div>
+          <div class="poster-caption">POSTER 1080 × 1920 · AI 内容标识保留</div>
+          <div class="panel panel--2"><div class="row"><span class="label">PRIVACY</span><span class="badge badge--g">SAFE TO SHARE</span></div><div class="body dim" style="font-size:9px;margin-top:5px">海报仅展示任务主题与成绩，不包含昵称、头像或答题内容。</div></div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn btn--primary" id="sharePoster">分享给好友 / SHARE</button>
+          <button class="btn btn--ghost btn--sm" id="savePoster" style="margin-top:8px">保存到相册 / SAVE IMAGE</button>
+        </div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>03</b> SETTINGS / 设置与关于</span><span class="n">3/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>SYSTEM CONFIG</span></div>
+        <div class="screen scroll">
+          <div class="row"><div><div class="label">PREFERENCES</div><h2 class="h1" style="font-size:25px;margin-top:5px">设置</h2></div><span class="badge">V0.1.0</span></div>
+          <div class="panel">
+            <div class="label" style="margin-bottom:5px">学习设置</div>
+            <div class="settings-row"><div>默认题量<small>创建任务时可随时调整</small></div><div class="segmented" id="defaultCount"><button class="on">5</button><button>8</button><button>10</button></div></div>
+            <div class="settings-row"><div>联网检索<small>时效性内容建议开启</small></div><button class="toggle on" aria-label="切换联网检索"><i></i></button></div>
+            <div class="settings-row"><div>答题音效<small>原型演示设置</small></div><button class="toggle" aria-label="切换答题音效"><i></i></button></div>
+          </div>
+          <div class="panel panel--2">
+            <div class="label" style="margin-bottom:4px">ACCOUNT & PRIVACY</div>
+            <div class="list">
+              <div class="list-item" data-notice="打开隐私协议"><span>隐私协议</span><span class="arrow">↗</span></div>
+              <div class="list-item" data-notice="打开用户协议"><span>用户协议</span><span class="arrow">↗</span></div>
+              <div class="list-item" data-notice="已提交反馈入口原型"><span>意见反馈</span><span class="arrow">›</span></div>
+              <div class="list-item" data-notice="账号注销需再次验证身份"><span>注销账号</span><span class="arrow">›</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="row"><span class="h3">NIGHT SCHOOL</span><span class="badge badge--y">AI EDU</span></div>
+            <div class="body dim" style="font-size:9px;margin-top:8px">一句话生成一套关卡，让每次好奇都有回响。题目、解析与复盘建议可能由 AI 生成，请结合可靠资料判断。</div>
+            <div class="note" style="margin-top:8px">VERSION 0.1.0 · BUILT FOR CURIOSITY</div>
+          </div>
+          <div class="ai-mark"><b>✦</b> AI GENERATED CONTENT IS LABELLED</div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--ghost btn--sm" data-notice="返回个人中心">← 返回个人中心</button></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/language.js"></script>
+<script>
+  function showToast(phone, message, error) {
+    const box = phone.querySelector('.phone-toast');
+    const line = box.querySelector('.toast');
+    line.textContent = message;
+    line.classList.toggle('toast--r', !!error);
+    box.classList.add('show');
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => box.classList.remove('show'), 2500);
+  }
+  document.querySelectorAll('.phone').forEach((phone) => {
+    phone.querySelectorAll('.toggle').forEach((toggle) => toggle.addEventListener('click', () => toggle.classList.toggle('on')));
+    phone.querySelectorAll('[data-notice]').forEach((item) => item.addEventListener('click', () => {
+      const notice = item.dataset.notice;
+      showToast(phone, window.uiText('提示：' + window.uiTranslate(notice, 'zh'), 'Notice: ' + window.uiTranslate(notice, 'en')));
+    }));
+  });
+  document.querySelectorAll('#defaultCount button').forEach((button) => button.addEventListener('click', () => {
+    document.querySelectorAll('#defaultCount button').forEach((item) => item.classList.toggle('on', item === button));
+  }));
+  document.getElementById('uploadDemo').addEventListener('click', () => showToast(document.getElementById('uploadDemo').closest('.phone'), window.uiText('演示提示：当前版本暂不支持上传', 'Demo: Upload is not available in this version'), true));
+  document.getElementById('generateQuiz').addEventListener('click', () => showToast(document.getElementById('generateQuiz').closest('.phone'), window.uiText('后续功能：知识库出题暂未开放', 'Planned feature: Knowledge-based questions are not available yet'), true));
+  document.getElementById('sharePoster').addEventListener('click', () => showToast(document.getElementById('sharePoster').closest('.phone'), window.uiText('分享卡片已准备好 · 已保留 AI 标识', 'Share card is ready · AI label included')));
+  document.getElementById('savePoster').addEventListener('click', () => showToast(document.getElementById('savePoster').closest('.phone'), window.uiText('演示提示：正式版会请求相册权限', 'Demo: The full product will request photo access')));
+</script>
+</body>
+</html>

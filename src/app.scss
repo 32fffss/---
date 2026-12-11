@@ -1,0 +1,90 @@
+/* 全局基础样式：设计稿基准 750，px 由 Taro 自动转 rpx */
+page {
+  background: #f5f6fb;
+  color: #161a2b;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 28px;
+  line-height: 1.6;
+}
+
+view,
+text,
+button,
+input,
+textarea {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  line-height: inherit;
+  font-size: inherit;
+
+  &::after {
+    border: none;
+  }
+}
+
+.page {
+  min-height: 100vh;
+  padding: 32px 32px calc(48px + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: 0 12px 32px rgba(23, 28, 58, 0.06);
+}
+
+.muted {
+  color: #7b8194;
+}
+
+.section-title {
+  font-size: 30px;
+  font-weight: 600;
+  color: #161a2b;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  color: #7b8194;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #5b5bd6 0%, #7c6cf5 100%);
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 600;
+  box-shadow: 0 16px 32px rgba(91, 91, 214, 0.28);
+
+  &--disabled {
+    background: #d9dbe6;
+    color: #8c90a3;
+    box-shadow: none;
+  }
+}
+
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  border-radius: 24px;
+  background: #eef0f8;
+  color: #4a4f66;
+  font-size: 30px;
+  font-weight: 500;
+}

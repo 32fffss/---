@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NC-EDU // 04 状态与异常</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/hud.css" />
+<style>
+  .radar{position:relative;width:118px;height:118px;margin:6px auto 2px;border:1px solid rgba(0,240,255,.45);border-radius:50%;overflow:hidden;background:radial-gradient(circle,rgba(0,240,255,.12),transparent 68%)}
+  .radar::before,.radar::after{content:"";position:absolute;background:rgba(0,240,255,.25)}
+  .radar::before{left:50%;top:0;bottom:0;width:1px}
+  .radar::after{top:50%;left:0;right:0;height:1px}
+  .radar-ring{position:absolute;inset:20%;border:1px solid rgba(0,240,255,.24);border-radius:50%}
+  .radar-ring.two{inset:38%}
+  .radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(0,240,255,.22) 35deg,transparent 90deg);animation:scan 2.8s linear infinite}
+  .radar-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--yellow);box-shadow:0 0 9px var(--yellow);left:66%;top:31%}
+  @keyframes scan{to{transform:rotate(360deg)}}
+  .step{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}
+  .step:last-child{border-bottom:0}
+  .step-mark{width:17px;height:17px;flex:none;display:grid;place-items:center;border:1px solid var(--line-2);font-family:var(--font-mono);font-size:9px;color:var(--faint)}
+  .step.done .step-mark{border-color:rgba(57,255,136,.5);color:var(--green)}
+  .step.active .step-mark{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 9px rgba(0,240,255,.28)}
+  .warning-icon{width:46px;height:46px;display:grid;place-items:center;margin:auto;border:1px solid rgba(254,16,56,.55);color:var(--red);font-family:var(--font-display);font-size:25px;clip-path:var(--clip-sm)}
+  .empty-art{position:relative;width:100px;height:90px;margin:0 auto;display:grid;place-items:center;color:var(--faint);font-family:var(--font-mono);font-size:30px}
+  .empty-art::before,.empty-art::after{content:"";position:absolute;border:1px solid rgba(0,240,255,.25);transform:rotate(45deg)}
+  .empty-art::before{width:55px;height:55px}
+  .empty-art::after{width:76px;height:76px;border-color:rgba(252,238,10,.16)}
+  .phone-toast{position:absolute;left:16px;right:16px;bottom:40px;z-index:8;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .phone-toast.show{opacity:1;transform:translateY(0)}
+  .cooldown{font-family:var(--font-mono);font-size:22px;color:var(--red);letter-spacing:.12em}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div>
+      <div class="sheet-kicker">NC-EDU · 系统状态</div>
+      <h1 class="sheet-title">04 · 状态与异常</h1>
+      <div class="sheet-meta"><span>生成中 → 失败 → 空状态</span><span>390×844</span><span>状态明确 · 可重试 · 不伪造结果</span></div>
+    </div>
+    <nav class="sheet-nav">
+      <a href="01-core-flow.html">01 核心流程</a>
+      <a href="02-account.html">02 账号</a>
+      <a href="03-extended.html">03 扩展功能</a>
+      <a class="on" href="04-states.html">04 状态页面</a>
+      <button type="button" class="lang-switch" id="langSwitch">EN</button>
+    </nav>
+  </header>
+
+  <div class="stage">
+    <div class="frame">
+      <div class="frame-cap"><span><b>01</b> GENERATING / 出题中</span><span class="n">1/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="sig"><i class="dot"></i><i class="dot"></i><i class="dot"></i> TASK_01J8Z7</span></div>
+        <div class="screen">
+          <div class="row"><span class="label" style="color:var(--cyan)">NEURAL LINK // ACTIVE</span><span class="badge badge--c">GENERATING</span></div>
+          <div class="radar"><div class="radar-ring"></div><div class="radar-ring two"></div><div class="radar-sweep"></div><div class="radar-dot"></div></div>
+          <div style="text-align:center">
+            <div class="display" style="font-size:23px">BUILDING YOUR<br />MISSION</div>
+            <div class="body dim" style="font-size:10px;margin-top:8px">正在为「RAG 与传统搜索」生成关卡…</div>
+          </div>
+          <div class="panel hud--c">
+            <div class="row"><span class="label">AI COMPILE STATUS</span><span class="mono" style="font-size:9px;color:var(--cyan)" id="progressLabel">42%</span></div>
+            <div class="bar bar--c" style="margin-top:8px"><i id="progressBar" style="width:42%"></i></div>
+            <div class="bar-meta"><span>约 15–45 秒</span><span>请勿关闭页面</span></div>
+          </div>
+          <div class="panel panel--2">
+            <div class="step done"><span class="step-mark">✓</span><span>主题安全检查</span><span class="mono" style="margin-left:auto;color:var(--green)">DONE</span></div>
+            <div class="step done"><span class="step-mark">✓</span><span>知识点结构化</span><span class="mono" style="margin-left:auto;color:var(--green)">DONE</span></div>
+            <div class="step active" id="generationStep"><span class="step-mark">··</span><span>题目生成与校验</span><span class="mono" style="margin-left:auto;color:var(--cyan)">RUNNING</span></div>
+            <div class="step" id="finalStep"><span class="step-mark">4</span><span>复盘报告初始化</span><span class="mono" style="margin-left:auto;color:var(--faint)">WAITING</span></div>
+          </div>
+          <div class="toast">提示：生成完成后自动进入第一题</div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--ghost btn--sm" id="simulateProgress">演示生成进度</button><div class="note" style="text-align:center;margin-top:6px">超过 90 秒时可稍后在记录中查看</div></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>02</b> FAILURE / 失败与限流</span><span class="n">2/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>REQUEST INTERRUPTED</span></div>
+        <div class="screen">
+          <div class="row"><span class="label" style="color:var(--red)">SYSTEM ALERT</span><span class="badge badge--r">ERROR 4290</span></div>
+          <div class="cover" style="flex:none;padding:23px 0 10px">
+            <div class="warning-icon">!</div>
+            <div class="h1" style="font-size:25px">请求太频繁</div>
+            <div class="body dim" style="max-width:270px;font-size:11px">为了保证服务稳定，请等待冷却后再试。不会扣除本次未完成任务的次数。</div>
+          </div>
+          <div class="panel" style="border-color:rgba(254,16,56,.3)">
+            <div class="row"><span class="label">RETRY AVAILABLE IN</span><span class="badge badge--r">RATE LIMIT</span></div>
+            <div class="row" style="align-items:baseline;margin-top:5px"><div class="cooldown" id="cooldown">00:18</div><span class="note">TASK_01J8Z7K2</span></div>
+            <div class="bar bar--r" style="margin-top:8px"><i id="cooldownBar" style="width:35%"></i></div>
+          </div>
+          <div class="panel panel--2">
+            <div class="h3" style="margin-bottom:6px">你可以这样做</div>
+            <div class="stack-6">
+              <div class="row"><span class="body" style="font-size:10px">等待冷却结束后重新生成</span><span class="badge badge--c">RETRY</span></div>
+              <div class="row"><span class="body" style="font-size:10px">缩短主题描述，再试一次</span><span class="badge">TIP</span></div>
+              <div class="row"><span class="body" style="font-size:10px">检查网络连接后重试</span><span class="badge">NETWORK</span></div>
+            </div>
+          </div>
+          <div class="toast toast--r">没有生成成功的内容，不会显示虚构题目或报告。</div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn btn--primary" id="retryBtn">冷却后重试</button>
+          <button class="btn btn--ghost btn--sm" id="backHome" style="margin-top:8px">返回首页修改主题</button>
+        </div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="frame-cap"><span><b>03</b> EMPTY / 无记录与失效</span><span class="n">3/3</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>ARCHIVE // OFFLINE</span></div>
+        <div class="screen">
+          <div class="row"><span class="label">YOUR LEARNING LOG</span><span class="badge">0 RECORDS</span></div>
+          <div class="cover" style="flex:none;padding:40px 0 20px">
+            <div class="empty-art">∅</div>
+            <div class="h1" style="font-size:23px">这里暂时空空的</div>
+            <div class="body dim" style="max-width:250px;font-size:10px">完成第一关后，登录账号即可在这里回看学习记录与复盘报告。</div>
+          </div>
+          <div class="panel hud">
+            <div class="label">FIRST MISSION</div>
+            <div class="body" style="font-size:11px;margin:6px 0 10px">从一个你一直好奇的问题开始。</div>
+            <a class="btn btn--primary" href="01-core-flow.html" style="text-decoration:none">开始第一关 / START</a>
+          </div>
+          <div class="divider"></div>
+          <div class="label">SHARED MISSION NOT FOUND</div>
+          <div class="panel panel--2" style="border-color:rgba(254,16,56,.25)">
+            <div class="row"><span class="badge badge--r">4040</span><span class="mono" style="font-size:8px;color:var(--faint)">QUIZ_ID: QZ_7F2A</span></div>
+            <div class="h3" style="margin-top:8px">关卡不存在或已删除</div>
+            <div class="body dim" style="font-size:9px;margin-top:4px">分享链接可能已失效。你仍可从自己的主题重新创建一关。</div>
+            <button class="btn btn--ghost btn--sm" style="margin-top:10px" id="reopenLink">重新加载关卡</button>
+          </div>
+          <div class="legal">你以游客身份完成的闯关不会自动同步到其他设备。登录并保存记录后，可随时回来复盘。</div>
+          <div class="grow"></div>
+        </div>
+        <div class="bottom-bar"><button class="btn btn--ghost btn--sm" id="signIn">登录以保存后续记录</button></div>
+        <div class="phone-toast"><div class="toast"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/language.js"></script>
+<script>
+  function showToast(phone, message, error) {
+    const box = phone.querySelector('.phone-toast');
+    const line = box.querySelector('.toast');
+    line.textContent = message;
+    line.classList.toggle('toast--r', !!error);
+    box.classList.add('show');
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => box.classList.remove('show'), 2500);
+  }
+  document.getElementById('simulateProgress').addEventListener('click', () => {
+    const button = document.getElementById('simulateProgress');
+    const bar = document.getElementById('progressBar');
+    const label = document.getElementById('progressLabel');
+    const generationStep = document.getElementById('generationStep');
+    const finalStep = document.getElementById('finalStep');
+    const phone = button.closest('.phone');
+    button.disabled = true;
+    let progress = 42;
+    const timer = setInterval(() => {
+      progress = Math.min(progress + 14, 100);
+      bar.style.width = progress + '%';
+      label.textContent = progress + '%';
+      if (progress === 100) {
+        clearInterval(timer);
+        generationStep.classList.remove('active');
+        generationStep.classList.add('done');
+        generationStep.querySelector('.step-mark').textContent = '✓';
+        generationStep.querySelector('.mono').textContent = window.uiText('已完成', 'Done');
+        generationStep.querySelector('.mono').style.color = 'var(--green)';
+        finalStep.classList.add('active');
+        finalStep.querySelector('.step-mark').textContent = '··';
+        finalStep.querySelector('.mono').textContent = window.uiText('已就绪', 'Ready');
+        finalStep.querySelector('.mono').style.color = 'var(--cyan)';
+        showToast(phone, window.uiText('题目已准备好 · 即将开始', 'Questions are ready · Starting now'));
+        button.disabled = false;
+        button.textContent = window.uiText('重新演示', 'Replay Demo');
+      }
+    }, 420);
+  });
+  let canRetry = false;
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    const phone = document.getElementById('retryBtn').closest('.phone');
+    if (!canRetry) { showToast(phone, window.uiText('请等待冷却结束后再试', 'Please wait for the cooldown to end'), true); return; }
+    showToast(phone, window.uiText('已提交重试 · 正在重新生成', 'Retry submitted · Generating again'));
+  });
+  document.getElementById('backHome').addEventListener('click', () => showToast(document.getElementById('backHome').closest('.phone'), window.uiText('返回首页即可修改主题', 'Return home to edit the topic'), false));
+  document.getElementById('reopenLink').addEventListener('click', () => showToast(document.getElementById('reopenLink').closest('.phone'), window.uiText('错误 4040：关卡不存在或已删除', 'Error 4040: Challenge not found or deleted'), true));
+  document.getElementById('signIn').addEventListener('click', () => { window.location.href = '02-account.html'; });
+  let seconds = 18;
+  const cooldownTimer = setInterval(() => {
+    seconds = Math.max(0, seconds - 1);
+    document.getElementById('cooldown').textContent = '00:' + String(seconds).padStart(2, '0');
+    document.getElementById('cooldownBar').style.width = ((18 - seconds) / 18 * 100) + '%';
+    if (seconds === 0) {
+      clearInterval(cooldownTimer);
+      canRetry = true;
+      document.getElementById('cooldown').style.color = 'var(--green)';
+      document.getElementById('cooldown').textContent = window.uiText('可重试', 'Ready');
+      document.getElementById('retryBtn').textContent = window.uiText('重新生成', 'Try Again');
+    }
+  }, 1000);
+</script>
+</body>
+</html>
